@@ -1017,9 +1017,15 @@ function compressImage(rgba, width, height) {
 }
 
 function main() {
+  // The harness mounts the input at /input and the output at /output, and
+  // passes the same paths as MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR (the
+  // process driver points them at host directories instead). Reading them
+  // only locates the files; it never changes the bytes written.
+  const INPUT_DIR = process.env.MAKEFUN_INPUT_DIR ?? '/input';
+  const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
   let ids;
   try {
-    ids = readdirSync('/input').filter((d) => existsSync(`/input/${d}/image.png`)).sort();
+    ids = readdirSync(INPUT_DIR).filter((d) => existsSync(`${INPUT_DIR}/${d}/image.png`)).sort();
   } catch {
     ids = [];
   }
@@ -1027,10 +1033,10 @@ function main() {
     ids = ['i001', 'i002', 'i003', 'i004', 'i005', 'i006', 'i007', 'i008'];
   }
   for (const id of ids) {
-    const { rgba, width, height } = decodePng(readFileSync(`/input/${id}/image.png`));
+    const { rgba, width, height } = decodePng(readFileSync(`${INPUT_DIR}/${id}/image.png`));
     const png = compressImage(rgba, width, height);
-    mkdirSync(`/output/${id}`, { recursive: true });
-    writeFileSync(`/output/${id}/image.png`, png);
+    mkdirSync(`${OUTPUT_DIR}/${id}`, { recursive: true });
+    writeFileSync(`${OUTPUT_DIR}/${id}/image.png`, png);
   }
 }
 
